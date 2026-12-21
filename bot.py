@@ -14,6 +14,7 @@ def download_video(url: str) -> str:
     os.makedirs("downloads", exist_ok=True)
     ydl_opts = {
         "outtmpl": "downloads/%(id)s.%(ext)s",
+        "noplaylist": True,
         "format": "mp4/best",
     }
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
@@ -63,7 +64,10 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 if __name__ == "__main__":
     # الأفضل تحطه في Environment Variables في Render باسم BOT_TOKEN
-    bot_token = os.environ.get("7077951327:AAH2FUQUHGusd_FVkkOWJPZuZJ6wzpmUq-g", "ضع_التوكن_هنا")
+    bot_token = os.environ.get(
+        "BOT_TOKEN",
+        "7077951327:AAH2FUQUHGusd_FVkkOWJPZuZJ6wzpmUq-g",
+    ).strip()
 
     application = ApplicationBuilder().token(bot_token).build()
     application.add_handler(CommandHandler("start", start_command))
