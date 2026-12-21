@@ -1,5 +1,5 @@
-import os
 import asyncio
+import os
 from pathlib import Path
 
 import yt_dlp
@@ -11,7 +11,6 @@ from telegram.ext import (
     MessageHandler,
     filters,
 )
-
 
 DOWNLOAD_DIR = Path("downloads")
 
@@ -93,8 +92,10 @@ async def handle_message(
 
 
 def main() -> None:
-    # أضف BOT_TOKEN في Environment Variables ولا تضع التوكن داخل الكود.
-    bot_token = os.environ.get("7077951327:AAEZXaQN3bWfGAXxqyr4u91TVBqPQPfyoAI", "").strip()
+    # قراءة التوكن من متغير البيئة BOT_TOKEN مع توفير القيمة كخيار احتياطي
+    bot_token = os.environ.get(
+        "BOT_TOKEN", "7077951327:AAEZXaQN3bWfGAXxqyr4u91TVBqPQPfyoAI"
+    ).strip()
 
     if not bot_token:
         raise RuntimeError(
