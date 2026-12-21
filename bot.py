@@ -1,6 +1,12 @@
 import os
 from telegram import Update
-from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes, MessageHandler, filters
+from telegram.ext import (
+    ApplicationBuilder,
+    CommandHandler,
+    ContextTypes,
+    MessageHandler,
+    filters,
+)
 import yt_dlp
 
 
@@ -8,8 +14,7 @@ def download_video(url: str) -> str:
     os.makedirs("downloads", exist_ok=True)
     ydl_opts = {
         "outtmpl": "downloads/%(id)s.%(ext)s",
-        "noplaylist": True,
-        "format": "best[ext=mp4]/best",
+        "format": "mp4/best",
     }
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         info = ydl.extract_info(url, download=True)
@@ -26,12 +31,18 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
 
     text = update.message.text.strip()
+
+    if text == "/start":
+        await update.message.reply_text("مرحباً")
+        return
+
     if not text.startswith(("http://", "https://")):
         await update.message.reply_text("أرسل رابط فيديو صحيح.")
         return
 
     status_msg = await update.message.reply_text("جاري التحميل...")
     file_path = None
+
     try:
         file_path = download_video(text)
         with open(file_path, "rb") as video_file:
@@ -40,7 +51,10 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text(f"تعذر تحميل أو إرسال الفيديو: {exc}")
     finally:
         if file_path and os.path.exists(file_path):
-            os.remove(file_path)
+            try:
+                os.remove(file_path)
+            except Exception:
+                pass
         try:
             await status_msg.delete()
         except Exception:
@@ -48,11 +62,11 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 if __name__ == "__main__":
-    bot_token = os.environ.get("7077951327:AAH2FUQUHGusd_FVkkOWJPZuZJ6wzpmUq-g", "").strip()
-    if not bot_token:
-        raise RuntimeError("BOT_TOKEN غير مضبوط في متغيرات البيئة (Environment Variables).")
+    # الأفضل تحطه في Environment Variables في Render باسم BOT_TOKEN
+    bot_token = os.environ.get("7077951327:AAH2FUQUHGusd_FVkkOWJPZuZJ6wzpmUq-g", "ضع_التوكن_هنا")
 
     application = ApplicationBuilder().token(bot_token).build()
     application.add_handler(CommandHandler("start", start_command))
     application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
+
     application.run_polling()
