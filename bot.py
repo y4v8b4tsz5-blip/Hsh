@@ -1,6 +1,8 @@
 import asyncio
+import logging
 import os
 from pathlib import Path
+from time import sleep
 
 import yt_dlp
 from telegram import Update
@@ -13,6 +15,13 @@ from telegram.ext import (
 )
 
 DOWNLOAD_DIR = Path("downloads")
+RESTART_DELAY_SECONDS = 5
+
+logging.basicConfig(
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    level=logging.INFO,
+)
+logger = logging.getLogger(__name__)
 
 
 def download_video(url: str) -> str:
@@ -92,25 +101,33 @@ async def handle_message(
 
 
 def main() -> None:
-    # قراءة التوكن من متغير البيئة BOT_TOKEN مع توفير القيمة كخيار احتياطي
-    bot_token = os.environ.get(
-        "BOT_TOKEN", "7077951327:AAEZXaQN3bWfGAXxqyr4u91TVBqPQPfyoAI"
-    ).strip()
+    bot_token = os.environ.get("BOT_TOKEN", "").strip()
 
     if not bot_token:
         raise RuntimeError(
             "BOT_TOKEN غير مضبوط. أضفه في Environment Variables."
         )
 
-    application = ApplicationBuilder().token(bot_token).build()
+    while True:
+        application = ApplicationBuilder().token(bot_token).build()
+        application.add_handler(CommandHandler("start", start_command))
+        application.add_handler(
+            MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message)
+        )
 
-    application.add_handler(CommandHandler("start", start_command))
-    application.add_handler(
-        MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message)
-    )
+        try:
+            logger.info("البوت يعمل...")
+            application.run_polling(drop_pending_updates=True)
+        except KeyboardInterrupt:
+            break
+        except Exception:
+            logger.exception("توقف البوت بسبب خطأ")
 
-    print("Bot is running...")
-    application.run_polling()
+        logger.info(
+            "إعادة تشغيل البوت خلال %s ثوانٍ...",
+            RESTART_DELAY_SECONDS,
+        )
+        sleep(RESTART_DELAY_SECONDS)
 
 
 if __name__ == "__main__":
