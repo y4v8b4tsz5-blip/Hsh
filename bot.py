@@ -101,7 +101,7 @@ async def handle_message(
 
 
 def main() -> None:
-    bot_token = os.environ.get("BOT_TOKEN", "").strip()
+    bot_token = os.environ.get("7077951327:AAEc2j_B3OzuCMfnjaMOGleEEv1AkT5p8G4", "").strip()
 
     if not bot_token:
         raise RuntimeError(
